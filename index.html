@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="A simple personal workout tracker that works offline.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>Workout Tracker</title>
+</head>
+<body>
+<header class="topbar">
+  <div><div class="eyebrow">YOUR TRAINING LOG</div><h1>Workout Tracker</h1></div>
+  <button class="icon-btn" id="settingsBtn" aria-label="Settings">⚙</button>
+</header>
+<main id="app">
+  <section id="homeView" class="view active">
+    <div class="hero card">
+      <div class="eyebrow">READY WHEN YOU ARE</div>
+      <h2>Let's get to work.</h2>
+      <p>Log each set as you go. Your workout history stays on this phone.</p>
+      <button class="primary wide" id="startTodayBtn">Start a workout</button>
+    </div>
+    <div class="section-head"><h2>Your workouts</h2><button class="text-btn" id="newWorkoutBtn">＋ Create</button></div>
+    <div id="routineList" class="routine-list"></div>
+    <div class="quick-grid">
+      <button class="quick-card" data-view="historyView"><span>▤</span><b>History</b><small>Past workouts</small></button>
+      <button class="quick-card" data-view="progressView"><span>↗</span><b>Progress</b><small>Strength trends</small></button>
+      <button class="quick-card" data-view="backupView"><span>⇧</span><b>Backup</b><small>Export / restore</small></button>
+    </div>
+  </section>
+
+  <section id="workoutView" class="view">
+    <div class="view-head"><button class="back-btn" data-home>‹ Home</button><span class="pill" id="workoutDate"></span></div>
+    <div class="card timer-card">
+      <div class="timer-top"><div><div class="eyebrow">REST TIMER</div><div class="timer-display" id="timerDisplay">02:00</div></div><div class="timer-state" id="timerState">Ready</div></div>
+      <div class="timer-controls">
+        <button class="primary" id="timerStart">Start rest</button>
+        <button class="secondary" id="timerPause">Pause</button>
+        <button class="secondary" id="timerReset">Reset</button>
+      </div>
+      <div class="timer-setting"><label for="restMinutes">Rest duration</label><div class="inline-input"><input id="restMinutes" type="number" min="0" max="30" step="0.5" value="2"><span>minutes</span><button class="text-btn" id="applyRest">Apply</button></div></div>
+      <p class="hint">Keep this screen open during training for the most reliable sound alert. Android may restrict alarms if the browser is closed.</p>
+    </div>
+    <div class="workout-title-row"><div><div class="eyebrow">CURRENT SESSION</div><h2 id="activeWorkoutName">Workout</h2></div><button class="text-btn" id="finishWorkoutBtn">Finish</button></div>
+    <div id="exerciseList"></div>
+    <button class="secondary wide add-exercise" id="addExerciseBtn">＋ Add exercise</button>
+  </section>
+
+  <section id="historyView" class="view">
+    <div class="view-head"><button class="back-btn" data-home>‹ Home</button></div>
+    <div class="eyebrow">YOUR TRAINING LOG</div><h2>Workout history</h2>
+    <div id="historyList"></div>
+  </section>
+
+  <section id="progressView" class="view">
+    <div class="view-head"><button class="back-btn" data-home>‹ Home</button></div>
+    <div class="eyebrow">THE BIG PICTURE</div><h2>Your progress</h2>
+    <div id="progressContent"></div>
+  </section>
+
+  <section id="backupView" class="view">
+    <div class="view-head"><button class="back-btn" data-home>‹ Home</button></div>
+    <div class="eyebrow">KEEP YOUR DATA SAFE</div><h2>Backup & restore</h2>
+    <div class="card">
+      <h3>Export your backup</h3>
+      <p>Download a copy of your routines and workout history as a JSON file. Save it somewhere safe, such as Google Drive.</p>
+      <button class="primary wide" id="exportBtn">Download backup</button>
+    </div>
+    <div class="card">
+      <h3>Restore a backup</h3>
+      <p>Choose a backup file previously exported from this app. Restoring replaces the data currently stored on this phone.</p>
+      <label class="file-label">Choose backup file<input type="file" id="importFile" accept=".json,application/json"></label>
+    </div>
+    <p class="hint">Your data is stored locally in this browser on this phone. Export backups regularly, especially before clearing browser data or changing phones.</p>
+  </section>
+
+  <section id="settingsView" class="view">
+    <div class="view-head"><button class="back-btn" data-home>‹ Home</button></div>
+    <div class="eyebrow">APP PREFERENCES</div><h2>Settings</h2>
+    <div class="card">
+      <label for="defaultRest">Default rest timer (minutes)</label>
+      <input id="defaultRest" type="number" min="0" max="30" step="0.5" value="2">
+      <button class="primary wide" id="saveSettings">Save settings</button>
+    </div>
+    <div class="card">
+      <h3>Sound & screen</h3>
+      <p>The app requests permission to keep the screen awake during a workout. You can also enable notifications for timer completion.</p>
+      <button class="secondary wide" id="enableAlerts">Enable notifications</button>
+      <p class="hint" id="permissionStatus"></p>
+    </div>
+    <div class="card">
+      <h3>Install this app</h3>
+      <p>Once hosted securely, use Chrome's menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item selected" data-view="homeView"><span>⌂</span>Home</button>
+  <button class="nav-item" data-view="historyView"><span>▤</span>History</button>
+  <button class="nav-item" data-view="progressView"><span>↗</span>Progress</button>
+  <button class="nav-item" data-view="backupView"><span>⇧</span>Backup</button>
+</nav>
+
+<dialog id="routineDialog">
+  <form method="dialog" id="routineForm">
+    <div class="dialog-head"><h2 id="routineDialogTitle">New workout</h2><button class="icon-btn" value="cancel">✕</button></div>
+    <label>Workout name<input id="routineName" required placeholder="e.g. Day 1 – Strength"></label>
+    <label>Exercises (one per line)<textarea id="routineExercises" rows="7" placeholder="Goblet squat&#10;Overhead press&#10;Swings"></textarea></label>
+    <p class="hint">You can edit the weight, reps, sets and side selection when you start the workout.</p>
+    <button class="primary wide" id="saveRoutineBtn" value="save">Save workout</button>
+  </form>
+</dialog>
+
+<dialog id="exerciseDialog">
+  <form method="dialog" id="exerciseForm">
+    <div class="dialog-head"><h2 id="exerciseDialogTitle">Exercise</h2><button class="icon-btn" value="cancel">✕</button></div>
+    <label>Exercise name<input id="exerciseName" required></label>
+    <div class="two-col">
+      <label>Weight (lb)<input id="exerciseWeight" type="number" min="0" step="0.5" value="53"></label>
+      <label>Target reps<input id="exerciseReps" type="number" min="0" step="1" value="5"></label>
+    </div>
+    <div class="two-col">
+      <label>Target sets<input id="exerciseSets" type="number" min="1" step="1" value="4"></label>
+      <label>Type<select id="exerciseType"><option value="both">Both together</option><option value="each">Each side</option><option value="timed">Timed (seconds)</option></select></label>
+    </div>
+    <button class="primary wide" id="saveExerciseBtn" value="save">Save exercise</button>
+  </form>
+</dialog>
+
+<dialog id="setDialog">
+  <form method="dialog" id="setForm">
+    <div class="dialog-head"><h2>Log set</h2><button class="icon-btn" value="cancel">✕</button></div>
+    <div class="two-col">
+      <label>Weight (lb)<input id="setWeight" type="number" min="0" step="0.5"></label>
+      <label id="setAmountLabel">Reps<input id="setAmount" type="number" min="0" step="1"></label>
+    </div>
+    <label>Completed how?<select id="setSide"><option value="both">Both together</option><option value="each">Each side</option><option value="left">Left side only</option><option value="right">Right side only</option></select></label>
+    <label>Notes (optional)<input id="setNotes" placeholder="e.g. stopped at 4 reps"></label>
+    <button class="primary wide" id="saveSetBtn" value="save">Save set</button>
+  </form>
+</dialog>
+
+<dialog id="detailDialog">
+  <form method="dialog"><div class="dialog-head"><h2>Workout details</h2><button class="icon-btn" value="cancel">✕</button></div><div id="detailContent"></div><button class="secondary wide" value="cancel">Close</button></form>
+</dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
